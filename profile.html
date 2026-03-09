@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusSwap - Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="minimal-page">
+    <div class="container container-minimal">
+        <!-- Navigation Bar (Reused) -->
+        <nav class="navbar navbar-minimal">
+            <div class="nav-left">
+                <a href="index.html" class="logo">
+                     <!-- Elegant Abstract Swap/Campus Logo -->
+                     <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#1d1d1f"/>
+                        <path d="M2 17L12 22L22 17" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+                    </svg>
+                    CAMPUSSWAP
+                </a>
+            </div>
+            <div class="nav-right">
+                <a href="market.html" class="bag-icon">
+                    <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 15C12 15 10 17 10 28C10 32 12 34 16 34H22C26 34 28 32 28 28C28 17 26 15 26 15H12Z" fill="#1fcb9e"/>
+                        <path d="M15 15V11C15 8.79086 16.7909 7 19 7C21.2091 7 23 8.79086 23 11V15" stroke="#1fcb9e" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M22 18C22 18 20 20 20 31C20 35 22 37 26 37H32C36 37 38 35 38 31C38 20 36 18 36 18H22Z" fill="#fc8aab"/>
+                        <path d="M25 18V14C25 11.7909 26.7909 10 29 10C31.2091 10 33 11.7909 33 14V18" stroke="#fc8aab" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M10 21L26 21" stroke="#18a37e" stroke-width="1.5" stroke-dasharray="2 2"/>
+                        <circle cx="29" cy="27" r="1.5" fill="#d96688"/>
+                    </svg>
+                </a>
+                <a href="profile.html" class="user-icon active-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Profile Header Section -->
+        <header class="profile-header">
+            <div class="profile-info-container">
+                <div class="profile-avatar">
+                   JD
+                </div>
+                <div class="profile-details">
+                    <h1 class="profile-name">John Doe</h1>
+                    <p class="profile-major">Senior • Computer Science</p>
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-value">12</span>
+                            <span class="stat-label">Listings</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">4.9</span>
+                            <span class="stat-label">Rating</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value">5</span>
+                            <span class="stat-label">Saved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="minimal-sell-btn profile-edit-btn">Edit Profile</button>
+        </header>
+
+        <!-- Profile Content Tabs -->
+        <div class="profile-content">
+            <div class="profile-tabs">
+                <button class="profile-tab active-tab">My Listings</button>
+                <button class="profile-tab">Saved Items</button>
+                <button class="profile-tab">Purchases</button>
+            </div>
+
+            <!-- Active Listings grid (reusing the elegant minimal grid) -->
+            <section class="profile-listings">
+                <div class="item-grid minimal-grid">
+                    <!-- Sample Listing from user -->
+                    <div class="item-card minimal-card my-listing-card">
+                        <div class="item-image-wrapper">
+                            <img src="assets/used_textbook.png" alt="Physics Textbook" class="item-image">
+                            <!-- Overlay to edit/delete own items -->
+                            <div class="listing-actions">
+                                <button class="action-btn edit-btn">Edit</button>
+                            </div>
+                        </div>
+                        <div class="item-info">
+                            <h3 class="item-name">University Physics 15th Ed</h3>
+                            <p class="item-major">Textbooks</p>
+                            <div class="item-price-wrapper">
+                                <span class="item-price">$30</span>
+                                <span class="item-condition-minimal">Fair</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- New Item Placeholder -->
+                    <a href="#" class="item-card minimal-card new-listing-card">
+                        <div class="new-listing-content">
+                            <div class="new-listing-icon">+</div>
+                            <span>Create New Listing</span>
+                        </div>
+                    </a>
+                </div>
+            </section>
+        </div>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

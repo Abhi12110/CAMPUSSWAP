@@ -1,0 +1,99 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusSwap - Edit Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+</head>
+<body class="minimal-page">
+    <div class="container container-minimal" style="max-width:600px;">
+        <nav class="navbar navbar-minimal">
+            <div class="nav-left">
+                <a href="{% url 'accounts:dashboard' %}" class="logo" style="display:flex; align-items:center; gap:8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    Back to Dashboard
+                </a>
+            </div>
+        </nav>
+
+        <section class="auth-section" style="padding:40px 0;">
+            <div style="text-align:center; margin-bottom:40px;">
+                <h1 class="auth-title">Edit Profile</h1>
+                <p class="auth-subtitle">Update your avatar and personal details.</p>
+            </div>
+
+            {% if messages %}
+            <div class="messages" style="margin-bottom:24px;">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}" style="padding:12px; background:#e6f4ea; color:#1e8e3e; border-radius:8px; font-size:14px; text-align:center;">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="auth-form" style="background:#fff; padding:32px; border-radius:16px; border:1px solid #ebebeb;">
+                {% csrf_token %}
+                
+                <div class="form-group" style="text-align:center; margin-bottom:40px;">
+                    <div style="position:relative; display:inline-block;">
+                        {% if user.profile_picture %}
+                            <img src="{{ user.profile_picture.url }}" id="img-preview" style="width:140px; height:140px; border-radius:50%; object-fit:cover; border:3px solid #f5f5f7; box-shadow:0 4px 12px rgba(0,0,0,0.08);">
+                        {% else %}
+                            <div id="img-preview" style="width:140px; height:140px; border-radius:50%; background:#f5f5f7; display:flex; align-items:center; justify-content:center; font-size:48px; color:#ccc; border:1px dashed #d2d2d7;">{{ user.name|slice:":1"|upper }}</div>
+                        {% endif %}
+                        <label for="id_profile_picture" style="position:absolute; bottom:0; right:0; background:#1d1d1f; color:#fff; width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 8px rgba(0,0,0,0.2);">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                        </label>
+                        <input type="file" name="profile_picture" id="id_profile_picture" style="display:none;" onchange="previewImage(this)" accept="image/*">
+                    </div>
+                    <p style="font-size:12px; color:#86868b; margin-top:12px;">Click camera icon to change avatar</p>
+                </div>
+
+                <div class="form-group" style="margin-bottom:24px;">
+                    <label style="display:block; font-size:13px; font-weight:600; color:#1d1d1f; margin-bottom:8px;">Full Name</label>
+                    <input type="text" name="name" value="{{ user.name }}" class="auth-input" required style="width:100%; padding:14px; border-radius:12px; border:1px solid #d2d2d7; background:#fafafa;">
+                </div>
+
+                <div class="form-group" style="margin-bottom:24px;">
+                    <label style="display:block; font-size:13px; font-weight:600; color:#1d1d1f; margin-bottom:8px;">Phone Number</label>
+                    <input type="tel" name="phone" value="{{ user.phone|default:'' }}" class="auth-input" placeholder="+91 XXXXX XXXXX" style="width:100%; padding:14px; border-radius:12px; border:1px solid #d2d2d7; background:#fafafa;">
+                </div>
+
+                <div class="form-group" style="margin-bottom:32px;">
+                    <label style="display:block; font-size:13px; font-weight:600; color:#1d1d1f; margin-bottom:8px;">College / University</label>
+                    <input type="text" name="college_name" value="{{ user.college_name }}" class="auth-input" required style="width:100%; padding:14px; border-radius:12px; border:1px solid #d2d2d7; background:#fafafa;">
+                </div>
+
+                <button type="submit" class="auth-btn" style="width:100%; padding:16px; border-radius:100px; background:#1d1d1f; color:#fff; border:none; font-weight:600; cursor:pointer; transition:background 0.2s;">
+                    Update Profile
+                </button>
+            </form>
+        </section>
+    </div>
+
+    <script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('img-preview');
+                if (preview.tagName === 'IMG') {
+                    preview.src = e.target.result;
+                } else {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.id = 'img-preview';
+                    img.style = "width:140px; height:140px; border-radius:50%; object-fit:cover; border:3px solid #f5f5f7; box-shadow:0 4px 12px rgba(0,0,0,0.08);";
+                    preview.replaceWith(img);
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    </script>
+</body>
+</html>

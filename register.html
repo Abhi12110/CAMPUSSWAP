@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusSwap - Register</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <style>
+        .error-message {
+            color: #d93025;
+            font-size: 13px;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body class="minimal-page auth-layout">
+    <div class="container container-minimal auth-container">
+        
+        <header class="auth-header">
+            <a href="/" class="logo auth-logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#1d1d1f"/>
+                    <path d="M2 17L12 22L22 17" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+                </svg>
+                CAMPUSSWAP
+            </a>
+        </header>
+
+        <main class="auth-content">
+            <div class="auth-box">
+                <h1 class="auth-title">Create Account</h1>
+                <p class="auth-subtitle">Verify your student email to access the marketplace.</p>
+                
+                {% if messages %}
+                <div class="messages" style="margin-bottom: 24px; text-align: left;">
+                    {% for message in messages %}
+                    <div style="padding: 12px; border-radius: 8px; font-weight: 500; font-size: 14px; 
+                        {% if message.tags == 'error' %}background-color: #fdecea; color: #d93025;{% else %}background-color: #e6f4ea; color: #18a37e;{% endif %}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="post" class="auth-form">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                    <div class="input-group" style="margin-bottom: 20px;">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="error-message">{{ field.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+
+                    <button type="submit" class="minimal-sell-btn auth-submit-btn" style="width: 100%; margin-top: 10px;">Continue to Verification</button>
+                    
+                    <div class="auth-footer-text" style="margin-top: 24px; text-align: center;">
+                        <p>Only users with a valid <strong>college email</strong> can join the network to ensure a safe community.</p>
+                        <p style="margin-top: 12px;">Already have an account? <a href="{% url 'accounts:login' %}" style="color: #0071e3; text-decoration: none; font-weight: 500;">Log In</a></p>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

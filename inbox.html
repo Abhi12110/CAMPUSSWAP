@@ -1,0 +1,411 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages - CampusSwap</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        .inbox-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            height: calc(100vh - 72px);
+            background: #fff;
+            overflow: hidden;
+        }
+
+        /* Sidebar Style */
+        .conv-sidebar {
+            border-right: 1px solid #ebebeb;
+            display: flex;
+            flex-direction: column;
+            background: #fafafa;
+        }
+        .conv-sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid #ebebeb;
+            background: #fff;
+        }
+        .conv-sidebar-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1d1d1f;
+        }
+        .conv-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+        .conv-item {
+            padding: 16px 24px;
+            border-bottom: 1px solid #f5f5f7;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .conv-item:hover { background: #f0f0f2; }
+        .conv-item.active { background: #fff; border-left: 4px solid #0071e3; }
+        
+        .conv-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #e5e5ea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #86868b;
+            flex-shrink: 0;
+        }
+        .conv-info { flex: 1; min-width: 0; }
+        .conv-name { font-weight: 600; font-size: 15px; color: #1d1d1f; margin-bottom: 2px; }
+        .conv-product { font-size: 12px; color: #86868b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .conv-last-msg { font-size: 13px; color: #86868b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+        .conv-meta { text-align: right; flex-shrink: 0; }
+        .conv-time { font-size: 11px; color: #c7c7cc; }
+        .unread-badge {
+            background: #0071e3;
+            color: #fff;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            margin-top: 4px;
+            display: inline-block;
+        }
+
+        /* Chat Area Style */
+        .chat-area {
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            position: relative;
+        }
+        .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid #ebebeb;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .chat-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #86868b;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .msg-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.4;
+            position: relative;
+        }
+        .msg-me {
+            align-self: flex-end;
+            background: #0071e3;
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+        .msg-other {
+            align-self: flex-start;
+            background: #f5f5f7;
+            color: #1d1d1f;
+            border-bottom-left-radius: 4px;
+        }
+        .msg-time {
+            font-size: 10px;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        .chat-input-area {
+            padding: 20px 24px;
+            border-top: 1px solid #ebebeb;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .chat-input {
+            flex: 1;
+            padding: 12px 18px;
+            border-radius: 24px;
+            border: 1px solid #d2d2d7;
+            outline: none;
+            font-size: 15px;
+        }
+        .chat-input:focus { border-color: #0071e3; }
+        .send-btn {
+            background: #0071e3;
+            color: #fff;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .send-btn:hover { transform: scale(1.05); }
+
+        /* Media queries for responsive inbox */
+        @media (max-width: 768px) {
+            .inbox-container { grid-template-columns: 80px 1fr; }
+            .conv-name, .conv-product, .conv-last-msg, .conv-time { display: none; }
+            .conv-sidebar { width: 80px; }
+            .conv-item { justify-content: center; padding: 16px; }
+        }
+    </style>
+</head>
+<body class="minimal-page">
+    <div class="container container-minimal">
+        <nav class="navbar navbar-minimal">
+            <div class="nav-left">
+                <a href="{% url 'accounts:home' %}" class="logo">
+                     <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#1d1d1f"/>
+                        <path d="M2 17L12 22L22 17" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+                    </svg>
+                    CAMPUSSWAP
+                </a>
+            </div>
+            <div class="nav-right">
+                <a href="{% url 'accounts:marketplace' %}" class="bag-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                </a>
+                <a href="{% url 'accounts:dashboard' %}" class="user-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </a>
+            </div>
+        </nav>
+
+        <div class="inbox-container">
+            <!-- Sidebar -->
+            <div class="conv-sidebar">
+                <div class="conv-sidebar-header">
+                    <h1>Messages</h1>
+                </div>
+                <div class="conv-list">
+                    {% for conv in conversations %}
+                    <div class="conv-item" onclick="loadThread('{{ conv.other_user.id }}', '{{ conv.product.id }}', this)">
+                        <div class="conv-avatar">{{ conv.other_user.name|slice:":1"|upper }}</div>
+                        <div class="conv-info">
+                            <div class="conv-name">{{ conv.other_user.name }}</div>
+                            <div class="conv-product">{{ conv.product.title }}</div>
+                            <div class="conv-last-msg">{{ conv.last_message.content }}</div>
+                        </div>
+                        <div class="conv-meta">
+                            <div class="conv-time">{{ conv.last_message.created_at|date:"M d" }}</div>
+                            {% if conv.unread_count > 0 %}
+                            <div class="unread-badge">{{ conv.unread_count }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div style="padding: 40px; text-align: center; color: #86868b;">
+                        <p>No messages yet.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Chat Area -->
+            <div class="chat-area" id="chat-area">
+                <div class="chat-empty">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <p style="margin-top: 16px;">Select a conversation to start chatting</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentThread = {
+            otherUserId: null,
+            productId: null
+        };
+        let pollTimer = null;
+
+        async function loadThread(userId, productId, element) {
+            // UI update
+            document.querySelectorAll('.conv-item').forEach(i => i.classList.remove('active'));
+            if (element) element.classList.add('active');
+            
+            // Remove unread badge locally
+            const badge = element ? element.querySelector('.unread-badge') : null;
+            if (badge) badge.remove();
+
+            currentThread.otherUserId = userId;
+            currentThread.productId = productId;
+
+            const chatArea = document.getElementById('chat-area');
+            chatArea.innerHTML = '<div class="chat-empty">Loading...</div>';
+
+            try {
+                const response = await fetch(`/accounts/messages/api/thread/${userId}/${productId}/`);
+                const data = await response.json();
+                
+                renderChat(data.messages);
+                startPolling();
+            } catch (err) {
+                console.error('Failed to load thread:', err);
+                chatArea.innerHTML = '<div class="chat-empty">Error loading messages</div>';
+            }
+        }
+
+        function renderChat(messages) {
+            const chatArea = document.getElementById('chat-area');
+            
+            // Re-render standard chat structure
+            chatArea.innerHTML = `
+                <div class="chat-header">
+                    <div class="conv-avatar" id="active-avatar">?</div>
+                    <div>
+                        <div class="conv-name" id="active-name">Loading...</div>
+                        <div class="conv-product" id="active-product">...</div>
+                    </div>
+                </div>
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" placeholder="Type a message..." id="msg-input" onkeypress="handleEnter(event)">
+                    <button class="send-btn" onclick="sendMessage()">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                    </button>
+                </div>
+            `;
+
+            const msgsDiv = document.getElementById('chat-messages');
+            messages.forEach(msg => appendMessage(msg, false));
+            scrollToBottom();
+
+            // Set header info from first message if available
+            if (messages.length > 0) {
+                const other = messages.find(m => !m.is_me);
+                const displayUser = other || messages[0];
+                document.getElementById('active-avatar').innerText = displayUser.sender_name.slice(0,1).toUpperCase();
+                document.getElementById('active-name').innerText = other ? other.sender_name : "Conversation";
+            }
+        }
+
+        function appendMessage(msg, scroll = true) {
+            const msgsDiv = document.getElementById('chat-messages');
+            const bubble = document.createElement('div');
+            bubble.className = `msg-bubble ${msg.is_me ? 'msg-me' : 'msg-other'}`;
+            bubble.innerHTML = `
+                <div>${msg.content}</div>
+                <div class="msg-time">${new Date(msg.created_at).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+            `;
+            msgsDiv.appendChild(bubble);
+            if (scroll) scrollToBottom();
+        }
+
+        function scrollToBottom() {
+            const msgsDiv = document.getElementById('chat-messages');
+            if (msgsDiv) msgsDiv.scrollTop = msgsDiv.scrollHeight;
+        }
+
+        function handleEnter(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('msg-input');
+            const content = input.value.trim();
+            if (!content) return;
+
+            input.value = '';
+
+            try {
+                const response = await fetch('/accounts/messages/api/send/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCookie('csrftoken')
+                    },
+                    body: JSON.stringify({
+                        receiver_id: currentThread.otherUserId,
+                        product_id: currentThread.productId,
+                        content: content
+                    })
+                });
+                
+                const msg = await response.json();
+                appendMessage(msg);
+            } catch (err) {
+                console.error('Send failed:', err);
+                alert('Failed to send message');
+            }
+        }
+
+        function startPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+            pollTimer = setInterval(async () => {
+                if (!currentThread.otherUserId) return;
+                
+                // For simplicity in this demo, let's just refetch the thread.
+                // In production, you'd send a 'since_id' or 'since_timestamp'.
+                try {
+                    const response = await fetch(`/accounts/messages/api/thread/${currentThread.otherUserId}/${currentThread.productId}/`);
+                    const data = await response.json();
+                    
+                    // Simple logic: if count changed, re-render (or append only new)
+                    const msgsDiv = document.getElementById('chat-messages');
+                    if (msgsDiv && data.messages.length > msgsDiv.children.length) {
+                        const newMessages = data.messages.slice(msgsDiv.children.length);
+                        newMessages.forEach(msg => appendMessage(msg));
+                    }
+                } catch (err) {
+                    console.error('Polling failed:', err);
+                }
+            }, 3000);
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Check for URL params to auto-load a thread (from "Chat with Seller" buttons)
+        window.onload = () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const u = urlParams.get('u');
+            const p = urlParams.get('p');
+            if (u && p) {
+                loadThread(u, p);
+            }
+        };
+    </script>
+</body>
+</html>

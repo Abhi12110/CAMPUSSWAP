@@ -1,0 +1,1314 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusSwap - Dashboard</title>
+    <meta name="description" content="Your CampusSwap dashboard - manage listings, messages and orders.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <style>
+        /* ── Dashboard Layout ── */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: calc(100vh - 72px);
+        }
+        /* ── Sidebar ── */
+        .dashboard-sidebar {
+            background: #ffffff;
+            border-right: 1px solid #ebebeb;
+            padding: 32px 20px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 16px;
+            background: #f5f5f7;
+            border-radius: 16px;
+            margin-bottom: 32px;
+        }
+        .sidebar-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8472d6 0%, #524296 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .sidebar-user-info strong {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+        .sidebar-user-info span {
+            font-size: 12px;
+            color: #86868b;
+        }
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            color: #555;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+        .sidebar-nav-item:hover, .sidebar-nav-item.active {
+            background: #f5f5f7;
+            color: #1d1d1f;
+        }
+        .sidebar-nav-item.active {
+            background: #1d1d1f;
+            color: #fff;
+        }
+        .sidebar-nav-item .nav-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+        .nav-badge {
+            margin-left: auto;
+            background: #ff3b30;
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 20px;
+        }
+        .sidebar-divider {
+            border: none;
+            border-top: 1px solid #ebebeb;
+            margin: 20px 0;
+        }
+        .sidebar-logout {
+            color: #ff3b30 !important;
+        }
+        /* ── Main Content ── */
+        .dashboard-main {
+            padding: 40px;
+            background: #fafafa;
+        }
+        /* ── Tab Sections ── */
+        .dashboard-section {
+            display: none;
+        }
+        .dashboard-section.active {
+            display: block;
+        }
+        /* ── Page header ── */
+        .dash-page-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1d1d1f;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+        .dash-page-subtitle {
+            font-size: 15px;
+            color: #86868b;
+            margin-bottom: 36px;
+        }
+        /* ── Stats Bar ── */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            transition: transform 0.2s ease;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1d1d1f;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+        .stat-card-label {
+            font-size: 13px;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        /* ── Quick Actions ── */
+        .quick-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        .quick-action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            border: none;
+        }
+        .quick-action-primary {
+            background: #1d1d1f;
+            color: #fff;
+        }
+        .quick-action-primary:hover { background: #333; }
+        .quick-action-secondary {
+            background: #fff;
+            color: #1d1d1f;
+            border: 1px solid #d2d2d7;
+        }
+        .quick-action-secondary:hover { background: #f5f5f7; }
+        /* ── Section Header ── */
+        .section-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .section-header-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1d1d1f;
+        }
+        .section-view-all {
+            font-size: 14px;
+            color: #0071e3;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        /* ── Product card grid for dashboard ── */
+        .dash-product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 24px;
+        }
+        .dash-product-card {
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .dash-product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+        .dash-product-img {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            background: #f5f5f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+        }
+        .dash-product-info { padding: 16px; }
+        .dash-product-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 4px;
+        }
+        .dash-product-cat {
+            font-size: 13px;
+            color: #86868b;
+            margin-bottom: 12px;
+        }
+        .dash-product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dash-product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #18a37e;
+        }
+        .dash-product-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .dash-product-pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: #f5f5f7;
+            color: #555;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .dash-product-pill:hover { background: #e5e5ea; }
+        /* ── Status badge ── */
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .status-available { background: #e6f4ea; color: #18a37e; }
+        .status-sold { background: #fdecea; color: #d93025; }
+        .status-pending { background: #fff4e5; color: #e97b00; }
+        .status-accepted { background: #e8f0fe; color: #1a73e8; }
+        .status-completed { background: #e6f4ea; color: #18a37e; }
+        .status-rejected { background: #fdecea; color: #d93025; }
+        .status-cancelled { background: #f5f5f7; color: #86868b; }
+
+        /* Order Tabs */
+        .order-tabs { display: flex; gap: 20px; margin-bottom: 24px; border-bottom: 1px solid #ebebeb; }
+        .order-tab {
+            padding: 12px 4px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #86868b;
+            background: none;
+            border: none;
+            cursor: pointer;
+            position: relative;
+        }
+        .order-tab.active { color: #1d1d1f; }
+        .order-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: #1d1d1f;
+        }
+        .order-action-btn {
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #d2d2d7;
+            background: #fff;
+        }
+        .btn-accept { border-color: #1a73e8; color: #1a73e8; }
+        .btn-accept:hover { background: #e8f0fe; }
+        .btn-reject { border-color: #d93025; color: #d93025; }
+        .btn-reject:hover { background: #fdecea; }
+        .btn-complete { background: #18a37e; color: #fff; border: none; }
+        .btn-complete:hover { background: #1e8e3e; }
+        /* Rating Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: #fff;
+            margin: 10% auto;
+            padding: 32px;
+            width: 90%;
+            max-width: 450px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .star-rating {
+            display: flex;
+            gap: 8px;
+            font-size: 32px;
+            margin: 16px 0;
+            justify-content: center;
+        }
+        .star { cursor: pointer; color: #d2d2d7; transition: color 0.1s; }
+        .star.active { color: #f5a623; }
+        .star:hover { scale: 1.1; }
+        .rating-textarea {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #d2d2d7;
+            font-family: inherit;
+            resize: none;
+            margin-bottom: 20px;
+        }
+        /* ── Empty state ── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #86868b;
+        }
+        .empty-state-icon { font-size: 48px; margin-bottom: 16px; }
+        .empty-state-title { font-size: 18px; font-weight: 600; color: #1d1d1f; margin-bottom: 8px; }
+        .empty-state-text { font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
+        /* ── Orders Table ── */
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+        .orders-table th, .orders-table td {
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid #f5f5f7;
+        }
+        .orders-table th {
+            background: #f5f5f7;
+            font-weight: 600;
+            color: #86868b;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+        .orders-table td { color: #1d1d1f; }
+        /* ── Message thread cards ── */
+        .message-thread {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .message-thread:hover { background: #f5f5f7; }
+        .message-avatar-sm {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8472d6 0%, #524296 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .message-thread-info { flex: 1; }
+        .message-thread-name { font-size: 15px; font-weight: 600; color: #1d1d1f; }
+        .message-thread-preview { font-size: 13px; color: #86868b; margin-top: 2px; }
+        .message-thread-time { font-size: 12px; color: #86868b; }
+        /* ── Profile Settings ── */
+        .settings-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+            margin-bottom: 24px;
+        }
+        .settings-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1d1d1f;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #ebebeb;
+        }
+        .settings-field {
+            margin-bottom: 20px;
+        }
+        .settings-field label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: #1d1d1f;
+            margin-bottom: 8px;
+        }
+        .settings-input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 15px;
+            font-family: inherit;
+            border: 1px solid #d2d2d7;
+            border-radius: 12px;
+            background: #fafafa;
+            color: #1d1d1f;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .settings-input:focus { border-color: #0071e3; background: #fff; }
+        .settings-input:disabled { opacity: 0.5; background: #f5f5f7; }
+        .settings-save-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            background: #0071e3;
+            color: #fff;
+            border: none;
+            border-radius: 100px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .settings-save-btn:hover { background: #0077ed; }
+        /* ── New Listing card ── */
+        .new-listing-dash {
+            border: 2px dashed #d2d2d7;
+            background: transparent;
+            box-shadow: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+            border-radius: 20px;
+            cursor: pointer;
+            text-decoration: none;
+            flex-direction: column;
+            gap: 12px;
+            color: #86868b;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.2s ease;
+        }
+        .new-listing-dash:hover {
+            border-color: #0071e3;
+            color: #0071e3;
+            background: rgba(0,113,227,0.02);
+        }
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .dashboard-layout { grid-template-columns: 1fr; }
+            .dashboard-sidebar {
+                position: static;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #ebebeb;
+            }
+            .sidebar-nav { flex-direction: row; overflow-x: auto; }
+            .sidebar-nav-item span { display: none; }
+            .dashboard-main { padding: 24px 16px; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            .dash-product-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+        }
+
+        /* ── Notification Dropdown ── */
+        .notification-dropdown {
+            position: absolute;
+            top: 60px;
+            right: 0;
+            width: 320px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+            border: 1px solid #f5f5f7;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+        .notification-header {
+            padding: 16px;
+            background: #fcfcfc;
+            border-bottom: 1px solid #f5f5f7;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .notification-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f5f5f7;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .notification-item:hover { background: #f5f5f7; }
+        .notification-item.unread { background: #f0f7ff; }
+        .notification-item.unread:hover { background: #e6f1ff; }
+        .notification-item .content { font-size: 14px; color: #1d1d1f; line-height: 1.4; }
+        .notification-item .time { font-size: 11px; color: #86868b; }
+        .notification-item .type-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; color: #0071e3; margin-bottom: 2px; }
+        .no-notifications { padding: 40px 20px; text-align: center; color: #86868b; font-size: 14px; }
+    </style>
+</head>
+<body class="minimal-page">
+<div class="container container-minimal">
+    <!-- Top Nav -->
+    <nav class="navbar navbar-minimal">
+        <div class="nav-left">
+            <a href="{% url 'accounts:home' %}" class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#1d1d1f"/>
+                    <path d="M2 17L12 22L22 17" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+                </svg>
+                CAMPUSSWAP
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="{% url 'accounts:marketplace' %}" class="bag-icon" title="Marketplace">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </a>
+            <a href="{% url 'accounts:inbox' %}" class="bag-icon" title="Messages" style="position:relative;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span id="global-unread-badge" style="display:none; position:absolute; top:-5px; right:-5px; background:#d93025; color:#fff; font-size:10px; padding:2px 6px; border-radius:10px; border:2px solid #fff;">0</span>
+            </a>
+            
+            <!-- Notification Bell -->
+            <div style="position:relative;">
+                <a href="javascript:void(0)" class="bag-icon" title="Notifications" onclick="toggleNotifications()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span id="notification-badge" style="display:none; position:absolute; top:-5px; right:-5px; background:#0071e3; color:#fff; font-size:10px; padding:2px 6px; border-radius:10px; border:2px solid #fff;">0</span>
+                </a>
+                <div id="notification-dropdown" class="notification-dropdown">
+                    <div class="notification-header">
+                        <span style="font-weight:600; font-size:14px;">Notifications</span>
+                        <a href="javascript:void(0)" onclick="markAllRead()" style="font-size:12px; color:#0066cc; text-decoration:none;">Mark all as read</a>
+                    </div>
+                    <div id="notification-list" class="notification-list">
+                        <!-- Notifications loaded via JS -->
+                        <div class="no-notifications">Loading alerts...</div>
+                    </div>
+                </div>
+            </div>
+
+            {% if user.is_staff %}
+            <a href="{% url 'accounts:admin_dashboard' %}" class="bag-icon" title="Admin Panel" style="color:#d93025;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </a>
+            {% endif %}
+            <a href="{% url 'accounts:profile' user.id %}" class="user-icon" title="View Profile">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Dashboard -->
+    <div class="dashboard-layout">
+
+        <!-- ── Sidebar ── -->
+        <aside class="dashboard-sidebar">
+            <!-- User snippet -->
+            <div class="sidebar-user" onclick="window.location.href='{% url 'accounts:profile' user.id %}'" style="cursor:pointer;">
+                {% if user.profile_picture %}
+                    <img src="{{ user.profile_picture.url }}" class="sidebar-avatar" style="object-fit:cover;">
+                {% else %}
+                    <div class="sidebar-avatar">{{ user.name|slice:":2"|upper }}</div>
+                {% endif %}
+                <div class="sidebar-user-info">
+                    <strong>{{ user.name }}</strong>
+                    <span>{{ user.college_name }}</span>
+                </div>
+            </div>
+
+            <!-- Nav items -->
+            <nav class="sidebar-nav" role="navigation" aria-label="Dashboard menu">
+                <button class="sidebar-nav-item active" id="nav-overview" onclick="showSection('overview')" aria-label="Overview">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    <span>Overview</span>
+                </button>
+                <button class="sidebar-nav-item" id="nav-listings" onclick="showSection('listings')" aria-label="My Listings">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path><rect x="9" y="3" width="6" height="4" rx="1"></rect></svg>
+                    <span>My Listings</span>
+                </button>
+                <button class="sidebar-nav-item" id="nav-messages" onclick="showSection('messages')" aria-label="Messages">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    <span>Messages</span>
+                    <span id="sidebar-messages-badge" class="nav-badge" style="display:none;">0</span>
+                </button>
+                <button class="sidebar-nav-item" id="nav-orders" onclick="showSection('orders')" aria-label="Orders">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>
+                    <span>Orders</span>
+                </button>
+                <button class="sidebar-nav-item" id="nav-saved" onclick="showSection('saved')" aria-label="Saved Items">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                    <span>Saved Items</span>
+                </button>
+
+                <hr class="sidebar-divider">
+
+                <button class="sidebar-nav-item" id="nav-settings" onclick="showSection('settings')" aria-label="Profile Settings">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <span>Profile Settings</span>
+                </button>
+
+                <a href="/accounts/login/" class="sidebar-nav-item sidebar-logout" aria-label="Log out" style="margin-top:auto;" onclick="return confirm('Log out?')">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    <span>Log Out</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- ── Main Content ── -->
+        <main class="dashboard-main">
+
+            <!-- ═══ SECTION: Overview ═══ -->
+            <section id="section-overview" class="dashboard-section active">
+                <h1 class="dash-page-title">Welcome back, {{ user.name|truncatewords:1 }} 👋</h1>
+                <p class="dash-page-subtitle">Here's what's happening on your campus marketplace today.</p>
+
+                <!-- Stats -->
+                <div class="stats-bar">
+                    <div class="stat-card">
+                        <div class="stat-card-value">{{ my_listings.count }}</div>
+                        <div class="stat-card-label">Active Listings</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-value">{{ my_orders.count }}</div>
+                        <div class="stat-card-label">Orders</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-value">{{ received_messages.count }}</div>
+                        <div class="stat-card-label">Messages</div>
+                    </div>
+                    <div class="stat-card" onclick="showSection('messages')" style="cursor:pointer;">
+                        <div class="stat-card-value" id="stat-unread-count">0</div>
+                        <div class="stat-card-label">Unread</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <a href="{% url 'accounts:create_listing' %}" class="quick-action-btn quick-action-primary" style="text-decoration:none;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        New Listing
+                    </a>
+                    <button class="quick-action-btn quick-action-secondary" onclick="showSection('orders')">View Orders</button>
+                    <button class="quick-action-btn quick-action-secondary" onclick="showSection('messages')">Messages</button>
+                </div>
+
+                <!-- Recent Marketplace Products -->
+                <div class="section-header-row">
+                    <h2 class="section-header-title">Recent from Campus</h2>
+                </div>
+                <div class="dash-product-grid">
+                    {% for product in recent_products %}
+                    <div class="dash-product-card">
+                        <div class="dash-product-img">🛍️</div>
+                        <div class="dash-product-info">
+                            <p class="dash-product-title">{{ product.title|truncatechars:30 }}</p>
+                            <p class="dash-product-cat">{{ product.category }} · <span class="status-badge status-available">{{ product.condition }}</span></p>
+                            <div class="dash-product-footer">
+                                <span class="dash-product-price">₹{{ product.price }}</span>
+                                <div class="dash-product-actions">
+                                    <button class="dash-product-pill">Message</button>
+                                    <button class="dash-product-pill">❤️</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">🌿</div>
+                        <p class="empty-state-title">No listings yet!</p>
+                        <p class="empty-state-text">Be the first one to start selling on your campus.</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- ═══ SECTION: My Listings ═══ -->
+            <section id="section-listings" class="dashboard-section">
+                <h1 class="dash-page-title">My Listings</h1>
+                <p class="dash-page-subtitle">Manage the items you are selling.</p>
+
+                <div class="dash-product-grid">
+                    <!-- Add New Listing -->
+                    <a href="{% url 'accounts:create_listing' %}" class="new-listing-dash" id="btn-new-listing">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#86868b" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        Post New Listing
+                    </a>
+
+                    {% for product in my_listings %}
+                    <div class="dash-product-card">
+                        <div class="dash-product-img">📦</div>
+                        <div class="dash-product-info">
+                            <p class="dash-product-title">{{ product.title|truncatechars:30 }}</p>
+                            <p class="dash-product-cat">{{ product.category }}</p>
+                            <div class="dash-product-footer">
+                                <span class="dash-product-price">₹{{ product.price }}</span>
+                                <span class="status-badge status-{{ product.status }}">{{ product.status|capfirst }}</span>
+                            </div>
+                            <div class="dash-product-actions" style="margin-top: 12px;">
+                                <button class="dash-product-pill">Edit</button>
+                                <button class="dash-product-pill" style="color: #d93025;">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">📋</div>
+                        <p class="empty-state-title">No listings yet</p>
+                        <p class="empty-state-text">Sell your old books, gadgets, and more to fellow students.</p>
+                        <button class="settings-save-btn" onclick="document.getElementById('btn-new-listing').click()">
+                            Post First Listing
+                        </button>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- ═══ SECTION: Messages ═══ -->
+            <section id="section-messages" class="dashboard-section">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+                    <div>
+                        <h1 class="dash-page-title">Messages</h1>
+                        <p class="dash-page-subtitle">Your buyer & seller conversations.</p>
+                    </div>
+                    <a href="{% url 'accounts:inbox' %}" class="settings-save-btn" style="text-decoration:none; display:inline-flex; align-items:center; gap:8px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        Open Full Inbox
+                    </a>
+                </div>
+
+                {% if received_messages %}
+                    {% for msg in received_messages %}
+                    <div class="message-thread">
+                        <div class="message-avatar-sm">{{ msg.sender.name|slice:":2"|upper }}</div>
+                        <div class="message-thread-info">
+                            <p class="message-thread-name">{{ msg.sender.name }}
+                                {% if not msg.is_read %}<span class="nav-badge" style="font-size:11px; padding: 2px 7px;">New</span>{% endif %}
+                            </p>
+                            <p class="message-thread-preview">
+                                {% if msg.product %}Re: {{ msg.product.title }} — {% endif %}{{ msg.content|truncatechars:60 }}
+                            </p>
+                        </div>
+                        <a href="{% url 'accounts:inbox' %}?u={{ msg.sender.id }}&p={{ msg.product.id }}" class="btn-secondary" style="padding: 8px 16px; font-size: 13px;">Reply</a>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💬</div>
+                        <p class="empty-state-title">No messages yet</p>
+                        <p class="empty-state-text">When buyers or sellers message you, they'll appear here.</p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <!-- ═══ SECTION: Orders ═══ -->
+            <section id="section-orders" class="dashboard-section">
+                <h1 class="dash-page-title">Orders & Requests</h1>
+                <p class="dash-page-subtitle">Manage your purchases and selling requests.</p>
+
+                <div class="order-tabs">
+                    <button class="order-tab active" onclick="showOrderSubSection('purchases', this)">My Purchases</button>
+                    <button class="order-tab" onclick="showOrderSubSection('sales', this)">Selling Requests</button>
+                </div>
+
+                <!-- Sub-section: Purchases -->
+                <div id="order-sub-purchases" class="order-sub-section">
+                    {% if purchases %}
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Seller</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in purchases %}
+                            <tr>
+                                <td><strong>{{ order.product.title|truncatechars:30 }}</strong></td>
+                                <td>{{ order.seller.name }}</td>
+                                <td>₹{{ order.price }}</td>
+                                <td><span class="status-badge status-{{ order.order_status }}" id="status-{{ order.id }}">{{ order.get_order_status_display }}</span></td>
+                                <td>{{ order.created_at|date:"M d, Y" }}</td>
+                                <td id="purchase-actions-{{ order.id }}">
+                                    {% if order.order_status == 'completed' %}
+                                        {% if not order.rating %}
+                                            <button class="order-action-btn btn-accept" onclick="openRatingModal({{ order.id }}, '{{ order.seller.name }}')">Rate Seller</button>
+                                        {% else %}
+                                            <span style="font-size:12px; color:#18a37e; font-weight:600;">Rated: {{ order.rating.rating }} ★</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span style="font-size:12px; color:#c7c7cc;">Waiting...</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🛒</div>
+                        <p class="empty-state-title">No purchases yet</p>
+                        <p class="empty-state-text">Browse the marketplace and buy items from your fellow classmates.</p>
+                        <button class="settings-save-btn" onclick="window.location.href='/accounts/marketplace/'">Browse Marketplace</button>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Sub-section: Selling Requests -->
+                <div id="order-sub-sales" class="order-sub-section" style="display:none;">
+                    {% if selling_requests %}
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Buyer</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in selling_requests %}
+                            <tr>
+                                <td><strong>{{ order.product.title|truncatechars:30 }}</strong></td>
+                                <td>{{ order.buyer.name }}</td>
+                                <td>₹{{ order.price }}</td>
+                                <td><span class="status-badge status-{{ order.order_status }}" id="status-{{ order.id }}">{{ order.get_order_status_display }}</span></td>
+                                <td id="actions-{{ order.id }}">
+                                    {% if order.order_status == 'pending' %}
+                                    <div style="display:flex; gap:6px;">
+                                        <button class="order-action-btn btn-accept" data-order-id="{{ order.id }}" data-action="accept" onclick="handleOrderAction(this)">Accept</button>
+                                        <button class="order-action-btn btn-reject" data-order-id="{{ order.id }}" data-action="reject" onclick="handleOrderAction(this)">Reject</button>
+                                    </div>
+                                    {% elif order.order_status == 'accepted' %}
+                                        <button class="order-action-btn btn-complete" data-order-id="{{ order.id }}" data-action="complete" onclick="handleOrderAction(this)">Mark Completed</button>
+                                    {% else %}
+                                        <span style="font-size:12px; color:#c7c7cc;">No actions available</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🤝</div>
+                        <p class="empty-state-title">No requests yet</p>
+                        <p class="empty-state-text">Requests from buyers for your items will appear here.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+
+            <!-- ═══ SECTION: Saved Items ═══ -->
+            <section id="section-saved" class="dashboard-section">
+                <h1 class="dash-page-title">Saved Items</h1>
+                <p class="dash-page-subtitle">Items you've bookmarked for later.</p>
+                <div class="empty-state">
+                    <div class="empty-state-icon">❤️</div>
+                    <p class="empty-state-title">No saved items</p>
+                    <p class="empty-state-text">Tap the heart icon on any listing to save it here for later.</p>
+                    <button class="settings-save-btn" onclick="showSection('overview')">Explore Listings</button>
+                </div>
+            </section>
+
+            <!-- ═══ SECTION: Profile Settings ═══ -->
+            <section id="section-settings" class="dashboard-section">
+                <h1 class="dash-page-title">Profile Settings</h1>
+                <p class="dash-page-subtitle">Update your account information.</p>
+
+                <form method="post" action="#" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="settings-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                            <h3 style="margin:0;">Personal Info</h3>
+                            <a href="{% url 'accounts:edit_profile' %}" class="btn-secondary" style="font-size:13px; padding:8px 16px;">Change Picture</a>
+                        </div>
+                        <div class="settings-field">
+                            <label>Full Name</label>
+                            <input type="text" class="settings-input" name="name" value="{{ user.name }}" placeholder="Your Full Name">
+                        </div>
+                        <div class="settings-field">
+                            <label>College Email</label>
+                            <input type="email" class="settings-input" name="email" value="{{ user.college_email }}" disabled>
+                        </div>
+                        <div class="settings-field">
+                            <label>Phone Number</label>
+                            <input type="tel" class="settings-input" name="phone" value="{{ user.phone|default:'' }}" placeholder="+91 XXXXX XXXXX">
+                        </div>
+                        <div class="settings-field">
+                            <label>College / University</label>
+                            <input type="text" class="settings-input" name="college_name" value="{{ user.college_name }}" placeholder="College Name">
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Change Password</h3>
+                        <div class="settings-field">
+                            <label>Current Password</label>
+                            <input type="password" class="settings-input" name="current_password" placeholder="••••••••">
+                        </div>
+                        <div class="settings-field">
+                            <label>New Password</label>
+                            <input type="password" class="settings-input" name="new_password" placeholder="••••••••">
+                        </div>
+                        <div class="settings-field">
+                            <label>Confirm New Password</label>
+                            <input type="password" class="settings-input" name="confirm_password" placeholder="••••••••">
+                        </div>
+                    </div>
+
+            <button type="submit" class="settings-save-btn">Save Changes</button>
+                </form>
+            </section>
+
+            <!-- Rating Modal -->
+            <div id="ratingModal" class="modal">
+                <div class="modal-content">
+                    <h2 style="margin-top:0; font-size:20px;">Rate Transaction</h2>
+                    <p id="rating-order-info" style="color:#86868b; font-size:14px; margin-bottom:24px;">Rate your experience with </p>
+                    
+                    <div class="star-rating" id="star-selector">
+                        <span class="star" data-value="1">★</span>
+                        <span class="star" data-value="2">★</span>
+                        <span class="star" data-value="3">★</span>
+                        <span class="star" data-value="4">★</span>
+                        <span class="star" data-value="5">★</span>
+                    </div>
+                    
+                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:8px;">Written Review (Optional)</label>
+                    <textarea id="rating-review" class="rating-textarea" rows="3" placeholder="Tell others how the transaction went..."></textarea>
+                    
+                    <div style="display:flex; gap:12px;">
+                        <button class="btn-secondary" style="flex:1;" onclick="closeRatingModal()">Cancel</button>
+                        <button class="settings-save-btn" style="flex:2; margin:0;" onclick="submitRating()">Submit Rating</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    function showSection(name) {
+        // Hide all sections
+        document.querySelectorAll('.dashboard-section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.sidebar-nav-item').forEach(el => el.classList.remove('active'));
+
+        // Show target
+        document.getElementById('section-' + name).classList.add('active');
+        const navBtn = document.getElementById('nav-' + name);
+        if (navBtn) navBtn.classList.add('active');
+    }
+
+    function showOrderSubSection(name, tabBtn) {
+        document.querySelectorAll('.order-sub-section').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.order-tab').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById('order-sub-' + name).style.display = 'block';
+        tabBtn.classList.add('active');
+    }
+
+    async function handleOrderAction(btn) {
+        const orderId = btn.dataset.orderId;
+        const action = btn.dataset.action;
+
+        if (action === 'complete' && !confirm('Mark this order as completed? This will also mark the product as SOLD.')) return;
+        if (action === 'reject' && !confirm('Reject this request?')) return;
+
+        try {
+            const response = await fetch('/accounts/orders/api/action/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ order_id: orderId, action: action })
+            });
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                // Update UI status badge
+                const badge = document.getElementById('status-' + orderId);
+                badge.className = 'status-badge status-' + (action === 'accept' ? 'accepted' : action === 'reject' ? 'rejected' : 'completed');
+                badge.innerText = data.new_status;
+
+                // Update actions column
+                const actionsCol = document.getElementById('actions-' + orderId);
+                if (action === 'accept') {
+                    actionsCol.innerHTML = `<button class="order-action-btn btn-complete" data-order-id="${orderId}" data-action="complete" onclick="handleOrderAction(this)">Mark Completed</button>`;
+                } else {
+                    actionsCol.innerHTML = `<span style="font-size:12px; color:#c7c7cc;">No actions available</span>`;
+                }
+            } else {
+                alert('Error: ' + data.error);
+            }
+        } catch (err) {
+            console.error('Order action failed:', err);
+            alert('Failed to update order status');
+        }
+    }
+
+    // Handle hash routing
+    const hash = window.location.hash.replace('#', '');
+    if (['overview','listings','messages','orders','saved','settings'].includes(hash)) {
+        showSection(hash);
+    }
+
+    // ── Global Unread Count ──
+    async function updateUnreadCount() {
+        try {
+            const response = await fetch('/accounts/messages/api/unread/');
+            const data = await response.json();
+            
+            // Top Nav Badge
+            const navBadge = document.getElementById('global-unread-badge');
+            if (navBadge) {
+                if (data.unread_count > 0) {
+                    navBadge.innerText = data.unread_count;
+                    navBadge.style.display = 'block';
+                } else {
+                    navBadge.style.display = 'none';
+                }
+            }
+
+            // Sidebar Badge
+            const sideBadge = document.getElementById('sidebar-messages-badge');
+            if (sideBadge) {
+                if (data.unread_count > 0) {
+                    sideBadge.innerText = data.unread_count;
+                    sideBadge.style.display = 'block';
+                } else {
+                    sideBadge.style.display = 'none';
+                }
+            }
+
+            // Stat Card Count
+            const statCount = document.getElementById('stat-unread-count');
+            if (statCount) {
+                statCount.innerText = data.unread_count;
+            }
+        } catch (err) { console.error('Failed to fetch unread count:', err); }
+    }
+    updateUnreadCount();
+    setInterval(updateUnreadCount, 10000);
+
+    // ── Rating Submission ──
+    let currentRatingOrderId = null;
+    let selectedStars = 0;
+
+    window.openRatingModal = function(orderId, sellerName) {
+        currentRatingOrderId = orderId;
+        selectedStars = 0;
+        document.getElementById('rating-order-info').innerText = 'Rate your experience with ' + sellerName;
+        document.getElementById('rating-review').value = '';
+        updateStarUI(0);
+        document.getElementById('ratingModal').style.display = 'block';
+    }
+
+    window.closeRatingModal = function() {
+        document.getElementById('ratingModal').style.display = 'none';
+    }
+
+    // Star selection logic
+    document.querySelectorAll('#star-selector .star').forEach(star => {
+        star.addEventListener('click', function() {
+            selectedStars = parseInt(this.dataset.value);
+            updateStarUI(selectedStars);
+        });
+        star.addEventListener('mouseover', function() {
+            updateStarUI(parseInt(this.dataset.value));
+        });
+        star.addEventListener('mouseout', function() {
+            updateStarUI(selectedStars);
+        });
+    });
+
+    function updateStarUI(val) {
+        document.querySelectorAll('#star-selector .star').forEach(star => {
+            star.classList.toggle('active', parseInt(star.dataset.value) <= val);
+        });
+    }
+
+    window.submitRating = async function() {
+        if (selectedStars === 0) {
+            alert('Please select a star rating.');
+            return;
+        }
+
+        const review = document.getElementById('rating-review').value;
+
+        try {
+            const response = await fetch('/accounts/orders/api/rate/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    order_id: currentRatingOrderId,
+                    rating: selectedStars,
+                    review: review
+                })
+            });
+            const data = await response.json();
+
+            if (data.status === 'success') {
+                alert('Thank you! Your rating has been submitted.');
+                closeRatingModal();
+                // Update the row
+                const actionsCol = document.getElementById('purchase-actions-' + currentRatingOrderId);
+                actionsCol.innerHTML = `<span style="font-size:12px; color:#18a37e; font-weight:600;">Rated: ${selectedStars} ★</span>`;
+            } else {
+                alert('Error: ' + data.error);
+            }
+        } catch (err) {
+            console.error('Rating submission failed:', err);
+            alert('Failed to submit rating. Please try again.');
+        }
+    }
+
+    // ── Notification System ──
+    async function fetchNotifications() {
+        try {
+            const response = await fetch('/accounts/notifications/api/');
+            const data = await response.json();
+            
+            // Update badge
+            const badge = document.getElementById('notification-badge');
+            if (data.unread_count > 0) {
+                badge.innerText = data.unread_count;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+
+            // Update list
+            const list = document.getElementById('notification-list');
+            if (data.notifications.length === 0) {
+                list.innerHTML = '<div class="no-notifications">No notifications yet</div>';
+                return;
+            }
+
+            let html = '';
+            data.notifications.forEach(n => {
+                const date = new Date(n.created_at);
+                const timeStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const typeLabel = n.type.replace('_', ' ');
+                
+                html += `
+                    <div class="notification-item ${n.is_read ? '' : 'unread'}" onclick="handleNotificationClick(${n.id}, '${n.type}', ${n.target_id})">
+                        <span class="type-tag">${typeLabel}</span>
+                        <span class="content">${n.content}</span>
+                        <span class="time">${timeStr}</span>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        } catch (err) { console.error('Failed to fetch notifications:', err); }
+    }
+
+    window.toggleNotifications = function() {
+        const dropdown = document.getElementById('notification-dropdown');
+        const isVisible = dropdown.style.display === 'block';
+        dropdown.style.display = isVisible ? 'none' : 'block';
+        if (!isVisible) fetchNotifications();
+    }
+
+    window.markAllRead = async function() {
+        try {
+            await fetch('/accounts/notifications/api/mark-read/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ notification_id: 'all' })
+            });
+            fetchNotifications();
+        } catch (err) { console.error('Mark all read failed:', err); }
+    }
+
+    window.handleNotificationClick = async function(id, type, targetId) {
+        // Mark as read
+        try {
+            await fetch('/accounts/notifications/api/mark-read/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({ notification_id: id })
+            });
+        } catch (err) { console.error('Mark read failed:', err); }
+
+        // Navigate
+        if (type === 'message') {
+            window.location.hash = '#messages';
+            showSection('messages');
+        } else if (type === 'request') {
+            window.location.hash = '#orders';
+            showSection('orders');
+        } else if (type === 'status_change') {
+            window.location.hash = '#orders';
+            showSection('orders');
+        }
+        document.getElementById('notification-dropdown').style.display = 'none';
+        fetchNotifications();
+    }
+
+    // Initial fetch and interval
+    if ("{{ user.is_authenticated }}" === "True") {
+        fetchNotifications();
+        setInterval(fetchNotifications, 15000);
+    }
+
+    // Close dropdown on outside click
+    document.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('notification-dropdown');
+        const bell = dropdown.previousElementSibling;
+        if (!dropdown.contains(e.target) && !bell.contains(e.target)) {
+            dropdown.style.display = 'none';
+        }
+    });
+</script>
+</body>
+</html>

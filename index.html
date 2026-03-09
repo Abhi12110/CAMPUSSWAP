@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusSwap</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Importing modern sans-serif for UI, Impact for logo, and Eater/Creepster for the stylized text -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Eater&family=Creepster&family=Frijole&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="minimal-page">
+    <div class="container container-minimal">
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-minimal">
+            <div class="nav-left">
+                <a href="index.html" class="logo">
+                    <!-- Elegant Abstract Swap/Campus Logo -->
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#1d1d1f"/>
+                        <path d="M2 17L12 22L22 17" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+                    </svg>
+                    CAMPUSSWAP
+                </a>
+            </div>
+            <div class="nav-right">
+                <!-- Custom SVG for Shopping Bags -->
+                <a href="market.html" class="bag-icon">
+                    <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Green Bag -->
+                        <path d="M12 15C12 15 10 17 10 28C10 32 12 34 16 34H22C26 34 28 32 28 28C28 17 26 15 26 15H12Z" fill="#1fcb9e"/>
+                        <path d="M15 15V11C15 8.79086 16.7909 7 19 7C21.2091 7 23 8.79086 23 11V15" stroke="#1fcb9e" stroke-width="2" stroke-linecap="round"/>
+                        <!-- Pink Bag slightly overlapping -->
+                        <path d="M22 18C22 18 20 20 20 31C20 35 22 37 26 37H32C36 37 38 35 38 31C38 20 36 18 36 18H22Z" fill="#fc8aab"/>
+                        <path d="M25 18V14C25 11.7909 26.7909 10 29 10C31.2091 10 33 11.7909 33 14V18" stroke="#fc8aab" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M10 21L26 21" stroke="#18a37e" stroke-width="1.5" stroke-dasharray="2 2"/>
+                        <circle cx="29" cy="27" r="1.5" fill="#d96688"/>
+                    </svg>
+                </a>
+                <!-- User Profile Icon -->
+                <a href="profile.html" class="user-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Minimalist Hero Section -->
+        <header class="home-hero-minimal">
+            <div class="home-hero-content">
+                <h1 class="home-hero-title">Swap. <br>Simple and smart.</h1>
+                <p class="home-hero-subtitle">The premium marketplace designed exclusively for your college life. Buy, sell, and connect instantly.</p>
+                <div class="home-hero-actions">
+                    <a href="market.html" class="minimal-sell-btn home-primary-btn">Start Shopping</a>
+                    <a href="market.html" class="home-secondary-btn">List an Item <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+                </div>
+            </div>
+            <!-- Abstract clean visual instead of dark library background -->
+            <div class="home-hero-visual">
+                <img src="assets/used_macbook.png" alt="Featured Item" class="hero-featured-image">
+            </div>
+        </header>
+
+        <!-- Benefits & Motto Section -->
+        <section class="benefits-section">
+            <div class="benefits-header">
+                <h2 class="benefits-title">Why CampusSwap?</h2>
+                <p class="benefits-subtitle">Everything you need, right where you already are.</p>
+            </div>
+            <div class="benefits-grid">
+                <!-- Benefit 1 -->
+                <div class="benefit-card">
+                    <div class="benefit-icon-wrapper">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                    </div>
+                    <h3 class="benefit-heading">Instant & Local</h3>
+                    <p class="benefit-text">No shipping, no packaging, no waiting. Meet up on campus and get your items immediately.</p>
+                </div>
+                
+                <!-- Benefit 2 -->
+                <div class="benefit-card">
+                    <div class="benefit-icon-wrapper">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    </div>
+                    <h3 class="benefit-heading">Connect & Network</h3>
+                    <p class="benefit-text">Meet fellow students from different majors and years. Turn a simple transaction into a new friendship.</p>
+                </div>
+                
+                <!-- Benefit 3 -->
+                <div class="benefit-card">
+                    <div class="benefit-icon-wrapper">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                    </div>
+                    <h3 class="benefit-heading">Keep It Affordable</h3>
+                    <p class="benefit-text">Avoid retail markups and bookstore fees. Fair prices by students, for students.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Market Section (Minimal Version) -->
+        <main class="market market-minimal">
+            <div class="market-header minimal-market-header">
+                <h2 class="market-title">Fresh Finds</h2>
+                <a href="market.html" class="view-all">View All</a>
+            </div>
+            
+            <div class="item-grid minimal-grid">
+                <!-- Card 1 -->
+                <div class="item-card minimal-card">
+                    <div class="item-image-wrapper">
+                        <img src="assets/used_macbook.png" alt="Macbook Pro" class="item-image">
+                    </div>
+                    <div class="item-info">
+                        <h3 class="item-name">MacBook Pro M1 (2020)</h3>
+                        <p class="item-major">Computer Science</p>
+                        <div class="item-price-wrapper">
+                            <span class="item-price">$750</span>
+                            <span class="item-condition-minimal">Excellent</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="item-card minimal-card">
+                    <div class="item-image-wrapper">
+                        <img src="assets/used_textbook.png" alt="Calculus Textbook" class="item-image">
+                    </div>
+                    <div class="item-info">
+                        <h3 class="item-name">Calculus: Early Transcendentals</h3>
+                        <p class="item-major">Mathematics</p>
+                        <div class="item-price-wrapper">
+                            <span class="item-price">$45</span>
+                            <span class="item-condition-minimal">Good</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="item-card minimal-card">
+                    <div class="item-image-wrapper">
+                        <!-- Reusing the book image for mock -->
+                        <img src="assets/used_textbook.png" alt="Physics Textbook" class="item-image">
+                    </div>
+                    <div class="item-info">
+                        <h3 class="item-name">University Physics 15th Ed</h3>
+                        <p class="item-major">Physics</p>
+                        <div class="item-price-wrapper">
+                            <span class="item-price">$30</span>
+                            <span class="item-condition-minimal">Fair</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="item-card minimal-card">
+                    <div class="item-image-wrapper">
+                         <!-- Reusing macbook image for mock -->
+                        <img src="assets/used_macbook.png" alt="iPad Pro" class="item-image">
+                    </div>
+                    <div class="item-info">
+                        <h3 class="item-name">iPad Pro 11" 256GB</h3>
+                        <p class="item-major">Design</p>
+                        <div class="item-price-wrapper">
+                            <span class="item-price">$500</span>
+                            <span class="item-condition-minimal">Like New</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

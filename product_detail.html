@@ -1,0 +1,852 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusSwap — {{ product.title|truncatechars:50 }}</title>
+    <meta name="description" content="{{ product.description|truncatechars:160 }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+    <style>
+        /* ── Page Layout ── */
+        .detail-wrap {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        /* Breadcrumb */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #86868b;
+            margin-bottom: 36px;
+        }
+        .breadcrumb a { color: #0071e3; text-decoration: none; font-weight: 500; }
+        .breadcrumb a:hover { text-decoration: underline; }
+        .breadcrumb-sep { color: #c7c7cc; }
+
+        /* ── Two-column grid ── */
+        .detail-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 48px;
+            align-items: start;
+        }
+
+        /* ── Gallery ── */
+        .gallery-col { display: flex; flex-direction: column; gap: 14px; }
+        .gallery-main {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #f5f5f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            position: relative;
+        }
+        .gallery-main img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity .3s ease;
+        }
+        .gallery-thumbs {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+        .gallery-thumb {
+            width: 72px;
+            height: 72px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f5f5f7;
+            cursor: pointer;
+            border: 2.5px solid transparent;
+            flex-shrink: 0;
+            transition: border-color .2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        .gallery-thumb.active { border-color: #0071e3; }
+        .gallery-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Image nav arrows */
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,.85);
+            backdrop-filter: blur(6px);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            transition: background .2s;
+            z-index: 2;
+        }
+        .gallery-nav:hover { background: rgba(255,255,255,1); }
+        .gallery-nav.prev { left: 14px; }
+        .gallery-nav.next { right: 14px; }
+
+        /* ── Info Column ── */
+        .info-col { display: flex; flex-direction: column; gap: 24px; }
+
+        .detail-badges {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .badge-category { background: #f0f4ff; color: #3068d6; }
+        .badge-condition-new      { background: #e6f4ea; color: #18a37e; }
+        .badge-condition-like_new { background: #e6f4ea; color: #18a37e; }
+        .badge-condition-good     { background: #fff4e5; color: #e97b00; }
+        .badge-condition-fair     { background: #fff4e5; color: #e97b00; }
+        .badge-condition-poor     { background: #fdecea; color: #d93025; }
+        .badge-status-sold { background: #fdecea; color: #d93025; }
+
+        .detail-title {
+            font-size: clamp(22px, 3vw, 32px);
+            font-weight: 700;
+            color: #1d1d1f;
+            letter-spacing: -0.5px;
+            line-height: 1.2;
+        }
+        .detail-price {
+            font-size: 36px;
+            font-weight: 700;
+            color: #18a37e;
+            letter-spacing: -1px;
+        }
+
+        /* ── Description ── */
+        .desc-card {
+            background: #f5f5f7;
+            border-radius: 16px;
+            padding: 24px;
+        }
+        .desc-card h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin-bottom: 12px;
+        }
+        .desc-card p {
+            font-size: 15px;
+            color: #1d1d1f;
+            line-height: 1.65;
+            white-space: pre-line;
+        }
+
+        /* ── Seller Card ── */
+        .seller-card {
+            background: #fff;
+            border: 1px solid #ebebeb;
+            border-radius: 20px;
+            padding: 24px;
+        }
+        .seller-card h3 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin-bottom: 16px;
+        }
+        .seller-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .seller-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8472d6 0%, #524296 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .seller-details { flex: 1; }
+        .seller-name { font-size: 16px; font-weight: 600; color: #1d1d1f; }
+        .seller-college { font-size: 13px; color: #86868b; margin-top: 2px; }
+        .seller-joined  { font-size: 12px; color: #c7c7cc; margin-top: 4px; }
+
+        /* ── Action Buttons ── */
+        .action-stack { display: flex; flex-direction: column; gap: 10px; }
+        .btn-primary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 24px;
+            background: #0071e3;
+            color: #fff;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .2s, transform .15s;
+        }
+        .btn-primary:hover { background: #0077ed; transform: translateY(-1px); }
+        .btn-secondary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 24px;
+            background: #fff;
+            color: #1d1d1f;
+            border: 1.5px solid #d2d2d7;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background .2s, border-color .2s;
+        }
+        .btn-secondary:hover { background: #f5f5f7; border-color: #1d1d1f; }
+        .btn-danger {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px;
+            background: transparent;
+            color: #d93025;
+            border: none;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background .2s;
+        }
+        .btn-danger:hover { background: #fdecea; }
+
+        /* ── Message Modal ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            backdrop-filter: blur(4px);
+            z-index: 300;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #fff;
+            border-radius: 24px;
+            padding: 36px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            animation: fadeUp .25s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity:0; transform: translateY(20px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+        .modal-box h2 { font-size: 20px; font-weight: 700; color: #1d1d1f; margin-bottom: 6px; }
+        .modal-box p  { font-size: 14px; color: #86868b; margin-bottom: 20px; }
+        .modal-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 15px;
+            font-family: inherit;
+            border: 1.5px solid #d2d2d7;
+            border-radius: 12px;
+            resize: vertical;
+            min-height: 120px;
+            outline: none;
+            transition: border-color .2s;
+        }
+        .modal-textarea:focus { border-color: #0071e3; }
+        .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+        .modal-close {
+            padding: 13px 20px;
+            background: #f5f5f7;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .modal-send {
+            flex: 1;
+            padding: 13px;
+            background: #0071e3;
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s;
+        }
+        .modal-send:hover { background: #0077ed; }
+
+        /* ── Report Modal ── */
+        .report-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+        .report-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1.5px solid #d2d2d7;
+            cursor: pointer;
+            transition: border-color .2s, background .2s;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1d1d1f;
+        }
+        .report-option:has(input:checked) { border-color: #d93025; background: #fdecea; color: #d93025; }
+        .report-option input { accent-color: #d93025; }
+
+        /* ── Related Listings ── */
+        .related-section { margin-top: 60px; }
+        .related-section h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1d1d1f;
+            margin-bottom: 20px;
+        }
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .related-card {
+            background: #fff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            text-decoration: none;
+            display: block;
+            transition: transform .3s, box-shadow .3s;
+        }
+        .related-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.09); }
+        .related-img {
+            aspect-ratio: 1;
+            background: #f5f5f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            overflow: hidden;
+        }
+        .related-img img { width: 100%; height: 100%; object-fit: cover; }
+        .related-body { padding: 14px; }
+        .related-title { font-size: 14px; font-weight: 600; color: #1d1d1f; margin-bottom: 6px; }
+        .related-price { font-size: 16px; font-weight: 700; color: #18a37e; }
+
+        /* ── Toast messages ── */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 500;
+        }
+        .toast {
+            padding: 14px 20px;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 600;
+            animation: slideIn .3s ease;
+            max-width: 320px;
+        }
+        .toast-success { background: #1d1d1f; color: #fff; }
+        .toast-error   { background: #fdecea; color: #d93025; border: 1px solid #fcc; }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 860px) {
+            .detail-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 480px) {
+            .gallery-nav { display: none; }
+        }
+    </style>
+</head>
+<body class="minimal-page">
+<div class="container container-minimal">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-minimal">
+        <div class="nav-left">
+            <a href="{% url 'accounts:home' %}" class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#1d1d1f"/>
+                    <path d="M2 17L12 22L22 17" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+                </svg>
+                CAMPUSSWAP
+            </a>
+        </div>
+        <div class="nav-right">
+            <a href="{% url 'accounts:marketplace' %}" class="bag-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+            </a>
+            <a href="{% url 'accounts:inbox' %}" class="bag-icon" title="Messages" id="nav-messages-link" style="position:relative;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <span id="global-unread-badge" style="display:none; position:absolute; top:-5px; right:-5px; background:#d93025; color:#fff; font-size:10px; padding:2px 6px; border-radius:10px; border:2px solid #fff;">0</span>
+            </a>
+
+            <!-- Notification Bell -->
+            <div style="position:relative;">
+                <a href="javascript:void(0)" class="bag-icon" title="Notifications" onclick="toggleNotifications()">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span id="notification-badge" style="display:none; position:absolute; top:-5px; right:-5px; background:#0071e3; color:#fff; font-size:10px; padding:2px 6px; border-radius:10px; border:2px solid #fff;">0</span>
+                </a>
+                <div id="notification-dropdown" class="notification-dropdown">
+                    <div class="notification-header">
+                        <span style="font-weight:600; font-size:14px;">Notifications</span>
+                        <a href="javascript:void(0)" onclick="markAllRead()" style="font-size:12px; color:#0066cc; text-decoration:none;">Mark all as read</a>
+                    </div>
+                    <div id="notification-list" class="notification-list">
+                        <!-- Notifications loaded via JS -->
+                        <div class="no-notifications">Loading alerts...</div>
+                    </div>
+                </div>
+            </div>
+            {% if user.is_staff %}
+            <a href="{% url 'accounts:admin_dashboard' %}" class="bag-icon" title="Admin Panel" style="color:#d93025;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </a>
+            {% endif %}
+            {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' user.id %}" class="user-icon" title="View Profile">
+                <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="detail-wrap">
+
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'accounts:marketplace' %}">Marketplace</a>
+            <span class="breadcrumb-sep">›</span>
+            <a href="{% url 'accounts:marketplace' %}?category={{ product.category }}">{{ product.category }}</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>{{ product.title|truncatechars:40 }}</span>
+        </nav>
+
+        <!-- Toast messages -->
+        {% if messages %}
+        <div class="toast-container" id="toast-container">
+            {% for message in messages %}
+            <div class="toast {% if message.tags == 'error' %}toast-error{% else %}toast-success{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- ── Two-column layout ── -->
+        <div class="detail-grid">
+
+            <!-- ── Gallery ── -->
+            <div class="gallery-col">
+                <div class="gallery-main" id="gallery-main">
+                    {% if product.images %}
+                        <button class="gallery-nav prev" id="nav-prev" type="button" aria-label="Previous image">‹</button>
+                        <img src="/media/{{ product.images.0 }}" alt="{{ product.title }}" id="main-img">
+                        <button class="gallery-nav next" id="nav-next" type="button" aria-label="Next image">›</button>
+                    {% else %}
+                        {% if product.category == 'Books' %}📚
+                        {% elif product.category == 'Electronics' %}💻
+                        {% elif product.category == 'Furniture' %}🛋️
+                        {% elif product.category == 'Notes' %}📝
+                        {% else %}🛍️{% endif %}
+                    {% endif %}
+                </div>
+
+                {% if product.images|length > 1 %}
+                <div class="gallery-thumbs" id="gallery-thumbs">
+                    {% for img in product.images %}
+                    <div class="gallery-thumb {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}" data-src="/media/{{ img }}">
+                        <img src="/media/{{ img }}" alt="Image {{ forloop.counter }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- ── Info + Actions ── -->
+            <div class="info-col">
+
+                <!-- Badges -->
+                <div class="detail-badges">
+                    <span class="badge badge-category">{{ product.category }}</span>
+                    <span class="badge badge-condition-{{ product.condition }}">{{ product.get_condition_display }}</span>
+                    {% if product.status == 'sold' %}
+                    <span class="badge badge-status-sold">SOLD</span>
+                    {% endif %}
+                </div>
+
+                <!-- Title & Price -->
+                <div>
+                    <h1 class="detail-title">{{ product.title }}</h1>
+                    <p class="detail-price" style="margin-top:12px;">₹{{ product.price }}</p>
+                    <p style="font-size:13px;color:#86868b;margin-top:6px;">Listed {{ product.created_at|timesince }} ago</p>
+                </div>
+
+                <!-- Description -->
+                <div class="desc-card">
+                    <h3>Description</h3>
+                    <p>{{ product.description }}</p>
+                </div>
+
+                <!-- Seller Card -->
+                <div class="seller-card" onclick="window.location.href='{% url 'accounts:profile' seller.id %}'" style="cursor:pointer;" title="View Seller Profile">
+                    <h3>Seller</h3>
+                    <div class="seller-info">
+                        {% if seller.profile_picture %}
+                             <img src="{{ seller.profile_picture.url }}" class="seller-avatar" style="object-fit:cover;">
+                        {% else %}
+                             <div class="seller-avatar">{{ seller.name|slice:":2"|upper }}</div>
+                        {% endif %}
+                        <div class="seller-details">
+                            <p class="seller-name">{{ seller.name }}</p>
+                            <p class="seller-college">🏫 {{ seller.college_name }}</p>
+                            <p class="seller-joined">Member since {{ seller.created_at|date:"M Y" }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                {% if not is_owner %}
+                    {% if product.status == 'available' %}
+                    <div class="action-stack">
+                        {% if user.is_authenticated %}
+                            <!-- Buy Request -->
+                            <form method="post" action="{% url 'accounts:buy_request' product_pk=product.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-primary" style="width:100%;">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                                    Send Buy Request
+                                </button>
+                            </form>
+
+                            <!-- Chat with Seller -->
+                            <a href="{% url 'accounts:inbox' %}?u={{ seller.id }}&p={{ product.id }}" class="btn-secondary">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                Chat with Seller
+                            </a>
+
+                        {% else %}
+                            <a href="{% url 'accounts:login' %}" class="btn-primary">Log in to Buy or Message</a>
+                        {% endif %}
+
+                        <!-- Report -->
+                        {% if user.is_authenticated %}
+                        <button class="btn-danger" type="button" id="open-report-btn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            Report this listing
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <div style="padding:20px; background:#fdecea; border-radius:16px; text-align:center;">
+                        <p style="font-weight:700; color:#d93025; font-size:16px;">This item has been sold</p>
+                        <a href="{% url 'accounts:marketplace' %}?category={{ product.category }}" style="font-size:14px;color:#0071e3;text-decoration:none;font-weight:500;">Browse similar items →</a>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <!-- Owner view -->
+                    <div style="padding:20px; background:#f5f5f7; border-radius:16px; text-align:center;">
+                        <p style="font-weight:600; color:#1d1d1f; font-size:15px; margin-bottom:12px;">This is your listing</p>
+                        <a href="{% url 'accounts:dashboard' %}#listings" class="btn-primary" style="width:auto; display:inline-flex;">Manage Listings</a>
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- ── Related Listings ── -->
+        {% if related %}
+        <div class="related-section">
+            <h2>More from {{ seller.name }}</h2>
+            <div class="related-grid">
+                {% for item in related %}
+                <a href="{% url 'accounts:product_detail' pk=item.pk %}" class="related-card">
+                    <div class="related-img">
+                        {% if item.images %}
+                            <img src="/media/{{ item.images.0 }}" alt="{{ item.title }}">
+                        {% else %}
+                            {% if item.category == 'Books' %}📚{% elif item.category == 'Electronics' %}💻{% elif item.category == 'Furniture' %}🛋️{% else %}🛍️{% endif %}
+                        {% endif %}
+                    </div>
+                    <div class="related-body">
+                        <p class="related-title">{{ item.title|truncatechars:40 }}</p>
+                        <p class="related-price">₹{{ item.price }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    </div><!-- /detail-wrap -->
+</div><!-- /container -->
+
+<!-- ── Chat Modal ── -->
+<div class="modal-overlay" id="chat-modal">
+    <div class="modal-box">
+        <h2>Message {{ seller.name }}</h2>
+        <p>About: <strong>{{ product.title|truncatechars:50 }}</strong></p>
+        <form method="post" action="{% url 'accounts:send_message' product_pk=product.pk %}">
+            {% csrf_token %}
+            <textarea name="content" class="modal-textarea" placeholder="Hi! Is this still available?" required></textarea>
+            <div class="modal-actions">
+                <button type="button" class="modal-close" id="close-chat-btn">Cancel</button>
+                <button type="submit" class="modal-send">Send Message</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ── Report Modal ── -->
+<div class="modal-overlay" id="report-modal">
+    <div class="modal-box">
+        <h2>Report Listing</h2>
+        <p>What's wrong with this listing?</p>
+        <form method="post" action="#" onsubmit="handleReport(event)">
+            {% csrf_token %}
+            <div class="report-options">
+                {% for reason in "Spam or misleading,Prohibited item,Wrong price listed,Suspected scam,Offensive content,Item already sold"|split:"," %}
+                <label class="report-option">
+                    <input type="radio" name="reason" value="{{ reason }}" required>
+                    {{ reason }}
+                </label>
+                {% endfor %}
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="modal-close" id="close-report-btn">Cancel</button>
+                <button type="submit" class="modal-send" style="background:#d93025;">Submit Report</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// ── Gallery Logic ──
+const images = [{% for img in product.images %}'{{ img }}'{% if not forloop.last %},{% endif %}{% endfor %}];
+let currentIdx = 0;
+
+function setImage(idx) {
+    if (!images.length) return;
+    currentIdx = (idx + images.length) % images.length;
+    const mainImg = document.getElementById('main-img');
+    if (mainImg) {
+        mainImg.style.opacity = '0';
+        setTimeout(() => {
+            mainImg.src = '/media/' + images[currentIdx];
+            mainImg.style.opacity = '1';
+        }, 150);
+    }
+    document.querySelectorAll('.gallery-thumb').forEach((t, i) => {
+        t.classList.toggle('active', i === currentIdx);
+    });
+}
+
+document.getElementById('nav-prev')?.addEventListener('click', () => setImage(currentIdx - 1));
+document.getElementById('nav-next')?.addEventListener('click', () => setImage(currentIdx + 1));
+
+document.querySelectorAll('.gallery-thumb').forEach(thumb => {
+    thumb.addEventListener('click', () => setImage(parseInt(thumb.dataset.index)));
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+    if (images.length <= 1) return;
+    if (e.key === 'ArrowLeft')  setImage(currentIdx - 1);
+    if (e.key === 'ArrowRight') setImage(currentIdx + 1);
+});
+
+// ── Modal Logic ──
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.getElementById('open-chat-btn')?.addEventListener('click', () => openModal('chat-modal'));
+document.getElementById('close-chat-btn')?.addEventListener('click', () => closeModal('chat-modal'));
+document.getElementById('open-report-btn')?.addEventListener('click', () => openModal('report-modal'));
+document.getElementById('close-report-btn')?.addEventListener('click', () => closeModal('report-modal'));
+
+// Click outside modal to close
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+        if (e.target === overlay) overlay.classList.remove('open');
+    });
+});
+
+// ── Report submit (frontend only for now) ──
+function handleReport(e) {
+    e.preventDefault();
+    closeModal('report-modal');
+    const toast = document.createElement('div');
+    toast.className = 'toast toast-success';
+    toast.textContent = 'Report submitted. Thanks for keeping CampusSwap safe!';
+    document.getElementById('toast-container')?.appendChild(toast)
+        || document.body.insertAdjacentHTML('beforeend',
+            '<div class="toast-container" id="toast-container"></div>');
+    document.getElementById('toast-container').appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+// ── Auto-dismiss toasts ──
+setTimeout(() => {
+    document.querySelectorAll('.toast').forEach(t => t.style.opacity = '0');
+    setTimeout(() => document.querySelectorAll('.toast').forEach(t => t.remove()), 400);
+}, 4000);
+
+// ── Global Unread Count ──
+async function updateUnreadCount() {
+    try {
+        const response = await fetch('/accounts/messages/api/unread/');
+        const data = await response.json();
+        const badge = document.getElementById('global-unread-badge');
+        if (badge) {
+            if (data.unread_count > 0) {
+                badge.innerText = data.unread_count;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+    } catch (err) { console.error('Failed to fetch unread count:', err); }
+}
+if ("{{ user.is_authenticated }}" === "True") {
+    updateUnreadCount();
+    setInterval(updateUnreadCount, 10000); // Check every 10s
+}
+
+// ── Notification System ──
+async function fetchNotifications() {
+    try {
+        const response = await fetch('/accounts/notifications/api/');
+        const data = await response.json();
+        const badge = document.getElementById('notification-badge');
+        if (badge) {
+            if (data.unread_count > 0) {
+                badge.innerText = data.unread_count;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+        const list = document.getElementById('notification-list');
+        if (list) {
+            if (data.notifications.length === 0) {
+                list.innerHTML = '<div class="no-notifications">No notifications yet</div>';
+                return;
+            }
+            let html = '';
+            data.notifications.forEach(n => {
+                const date = new Date(n.created_at);
+                const timeStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                html += `
+                    <div class="notification-item ${n.is_read ? '' : 'unread'}" onclick="handleNotificationClick(${n.id}, '${n.type}', ${n.target_id})">
+                        <span class="type-tag">${n.type.replace('_',' ')}</span>
+                        <span class="content">${n.content}</span>
+                        <span class="time">${timeStr}</span>
+                    </div>
+                `;
+            });
+            list.innerHTML = html;
+        }
+    } catch (err) { console.error('Failed to fetch notifications:', err); }
+}
+
+window.toggleNotifications = function() {
+    const dropdown = document.getElementById('notification-dropdown');
+    if (dropdown) {
+        const isVisible = dropdown.style.display === 'block';
+        dropdown.style.display = isVisible ? 'none' : 'block';
+        if (!isVisible) fetchNotifications();
+    }
+}
+
+window.markAllRead = async function() {
+    try {
+        await fetch('/accounts/notifications/api/mark-read/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({ notification_id: 'all' })
+        });
+        fetchNotifications();
+    } catch (err) { console.error('Mark all read failed:', err); }
+}
+
+window.handleNotificationClick = async function(id, type, targetId) {
+    try {
+        await fetch('/accounts/notifications/api/mark-read/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({ notification_id: id })
+        });
+    } catch (err) { console.error('Mark read failed:', err); }
+    window.location.href = '/accounts/dashboard/#' + (type === 'message' ? 'messages' : 'orders');
+}
+
+if ("{{ user.is_authenticated }}" === "True") {
+    fetchNotifications();
+    setInterval(fetchNotifications, 15000);
+}
+
+document.addEventListener('click', function(e) {
+    const dropdown = document.getElementById('notification-dropdown');
+    if (dropdown) {
+        const bell = dropdown.previousElementSibling;
+        if (!dropdown.contains(e.target) && !bell.contains(e.target)) {
+            dropdown.style.display = 'none';
+        }
+    }
+});
+</script>
+</body>
+</html>

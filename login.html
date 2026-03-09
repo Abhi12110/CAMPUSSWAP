@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusSwap - Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="minimal-page auth-layout">
+    <div class="container container-minimal auth-container">
+        
+        <!-- Clean minimal logo header for Auth Page -->
+        <header class="auth-header">
+            <a href="index.html" class="logo auth-logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#1d1d1f"/>
+                    <path d="M2 17L12 22L22 17" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+                </svg>
+                CAMPUSSWAP
+            </a>
+        </header>
+
+        <main class="auth-content">
+            <div class="auth-box">
+                <h1 class="auth-title">Welcome to your campus.</h1>
+                <p class="auth-subtitle" id="auth-subtitle-text">Verify your student email to access the marketplace.</p>
+                
+                <!-- Toggle between Login and Register -->
+                <div class="auth-toggle">
+                    <button type="button" class="auth-toggle-btn active" id="btn-show-login" onclick="toggleAuthMode('login')">Log In</button>
+                    <button type="button" class="auth-toggle-btn" id="btn-show-register" onclick="toggleAuthMode('register')">Create Account</button>
+                </div>
+
+                <form id="auth-form" class="auth-form">
+                    
+                    <!-- Registration Only Fields -->
+                    <div id="register-fields" style="display: none;">
+                        <div class="input-group">
+                            <label for="auth-name">Full Name</label>
+                            <input type="text" id="auth-name" class="minimal-input" placeholder="John Doe">
+                        </div>
+
+                        <div class="input-group" style="margin-top: 20px;">
+                            <label for="auth-dept">Department</label>
+                            <input type="text" id="auth-dept" class="minimal-input" placeholder="Computer Science">
+                        </div>
+
+                        <div class="input-group" style="margin-top: 20px;">
+                            <label for="auth-roll">College Roll Number</label>
+                            <input type="text" id="auth-roll" class="minimal-input" placeholder="e.g. 12345678">
+                        </div>
+                    </div>
+                    
+                    <!-- Common Fields -->
+                    <div class="input-group" style="margin-top: 20px;">
+                        <label for="auth-email">Student Email Address</label>
+                        <input type="email" id="auth-email" class="minimal-input" placeholder="student@heritageit.edu.in" required>
+                        <div id="email-error" class="error-message"></div>
+                    </div>
+                    
+                    <div class="input-group" style="margin-top: 20px;">
+                        <label for="auth-password">Password</label>
+                        <input type="password" id="auth-password" class="minimal-input" placeholder="••••••••" required>
+                    </div>
+
+                    <button type="submit" class="minimal-sell-btn auth-submit-btn" id="auth-submit-btn">Continue to CampusSwap</button>
+                    
+                    <div class="auth-footer-text">
+                        <p>Only users with a valid <strong>@heritageit.edu.in</strong> email can join the network to ensure a safe, closed community.</p>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

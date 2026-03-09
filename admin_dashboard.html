@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CampusSwap</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <style>
+        .admin-stat-card {
+            background: #fff;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+        .admin-stat-val { font-size: 32px; font-weight: 700; color: #1d1d1f; margin-bottom: 4px; }
+        .admin-stat-label { font-size: 14px; color: #86868b; }
+        .admin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 40px; }
+        .admin-nav { display: flex; gap: 12px; margin-bottom: 32px; }
+        .admin-nav-link { 
+            padding: 10px 20px; 
+            border-radius: 10px; 
+            background: #f5f5f7; 
+            color: #1d1d1f; 
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .admin-nav-link:hover { background: #e8e8ed; }
+        .admin-nav-link.active { background: #1d1d1f; color: #fff; }
+        .recent-table { width: 100%; border-collapse: collapse; background:#fff; border-radius:16px; overflow:hidden; }
+        .recent-table th, .recent-table td { padding: 16px; text-align: left; border-bottom: 1px solid #f5f5f7; }
+        .recent-table th { background: #fafafa; font-size: 13px; font-weight: 600; color: #86868b; }
+    </style>
+</head>
+<body class="dashboard-body">
+    <header class="dashboard-header">
+        <div class="logo">CampusSwap <span style="font-size:12px; background:#1d1d1f; color:#fff; padding:2px 8px; border-radius:4px; margin-left:8px;">ADMIN</span></div>
+        <div class="nav-user">
+            <a href="{% url 'accounts:dashboard' %}" class="btn-secondary" style="margin-right:12px;">Back to App</a>
+            <span>{{ user.name }}</span>
+        </div>
+    </header>
+
+    <div class="container" style="margin-top:40px;">
+        <div class="admin-nav">
+            <a href="{% url 'accounts:admin_dashboard' %}" class="admin-nav-link active">Overview</a>
+            <a href="{% url 'accounts:admin_users' %}" class="admin-nav-link">Users</a>
+            <a href="{% url 'accounts:admin_listings' %}" class="admin-nav-link">Listings</a>
+            <a href="{% url 'accounts:admin_transactions' %}" class="admin-nav-link">Transactions</a>
+            <a href="{% url 'accounts:admin_analytics' %}" class="admin-nav-link">Analytics</a>
+        </div>
+
+        <div class="admin-grid">
+            <div class="admin-stat-card">
+                <div class="admin-stat-val">{{ total_users }}</div>
+                <div class="admin-stat-label">Total Users</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-val">{{ total_listings }}</div>
+                <div class="admin-stat-label">Active Listings</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-val">{{ total_transactions }}</div>
+                <div class="admin-stat-label">Transactions</div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-val">₹--</div>
+                <div class="admin-stat-label">Economy Vol.</div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:32px;">
+            <section class="settings-card" style="padding:0;">
+                <div style="padding:24px; border-bottom:1px solid #f5f5f7; display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0;">Recent Activity</h3>
+                    <a href="{% url 'accounts:admin_transactions' %}" style="font-size:13px; color:#0066cc; text-decoration:none;">View All</a>
+                </div>
+                <table class="recent-table">
+                    <thead>
+                        <tr>
+                            <th>Buyer</th>
+                            <th>Product</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td>{{ order.buyer.name }}</td>
+                            <td>{{ order.product.title|truncatechars:20 }}</td>
+                            <td><span class="status-badge status-{{ order.order_status }}">{{ order.get_order_status_display }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+
+            <section class="settings-card" style="padding:0;">
+                <div style="padding:24px; border-bottom:1px solid #f5f5f7; display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0;">Newest Listings</h3>
+                    <a href="{% url 'accounts:admin_listings' %}" style="font-size:13px; color:#0066cc; text-decoration:none;">Manage</a>
+                </div>
+                <table class="recent-table">
+                    <thead>
+                        <tr>
+                            <th>Seller</th>
+                            <th>Product</th>
+                            <th>Price</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in pending_listings %}
+                        <tr>
+                            <td>{{ item.seller.name }}</td>
+                            <td>{{ item.title|truncatechars:20 }}</td>
+                            <td>₹{{ item.price }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </div>
+</body>
+</html>

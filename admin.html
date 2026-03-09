@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusSwap - Admin Dashboard</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Admin specific layout tweaks to keep styles.css clean */
+        .admin-page {
+            background-color: #fafafa;
+        }
+        .admin-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .admin-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .admin-title {
+            font-size: 32px;
+            font-weight: 600;
+            color: #1d1d1f;
+            letter-spacing: -0.5px;
+        }
+        .admin-subtitle {
+            font-size: 15px;
+            color: #86868b;
+            margin-top: 4px;
+        }
+        .admin-table-wrapper {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+            overflow: hidden;
+            width: 100%;
+        }
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .admin-table th, .admin-table td {
+            padding: 16px 24px;
+            border-bottom: 1px solid #ebebeb;
+        }
+        .admin-table th {
+            background-color: #f5f5f7;
+            font-weight: 500;
+            color: #86868b;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .admin-table td {
+            font-size: 15px;
+            color: #1d1d1f;
+        }
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+        .admin-table tbody tr:hover {
+            background-color: #fafafa;
+        }
+        .admin-badge {
+            background: #e3f2fd;
+            color: #0071e3;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body class="minimal-page admin-page">
+    <div class="container container-minimal">
+        
+        <!-- Navigation Bar (Reused) -->
+        <nav class="navbar navbar-minimal">
+            <div class="nav-left">
+                <a href="index.html" class="logo">
+                     <!-- Elegant Abstract Swap/Campus Logo -->
+                     <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#1d1d1f"/>
+                        <path d="M2 17L12 22L22 17" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+                    </svg>
+                    CAMPUSSWAP <span class="admin-badge" style="margin-left: 8px;">Admin</span>
+                </a>
+            </div>
+            <div class="nav-right">
+                <a href="market.html" class="bag-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                </a>
+                <!-- User Profile/Logout Icon -->
+                <a href="profile.html" class="user-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Admin Content -->
+        <main class="admin-container">
+            <div class="admin-header-flex">
+                <div>
+                    <h1 class="admin-title">Student Directory</h1>
+                    <p class="admin-subtitle">Manage registered users on the CampusSwap network.</p>
+                </div>
+            </div>
+
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Full Name</th>
+                            <th>Student Email</th>
+                            <th>Department</th>
+                            <th>College Roll</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-user-table-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+        
+    </div>
+    
+    <script src="script.js"></script>
+    <script>
+        // Inline admin protection check to run instantly upon loading admin.html
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser || !currentUser.isAdmin) {
+                alert("Access Denied: You do not have administrator privileges.");
+                window.location.href = 'index.html'; // Kick them out
+            }
+        });
+    </script>
+</body>
+</html>

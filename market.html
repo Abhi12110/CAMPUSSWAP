@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusSwap - Market</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="minimal-page">
+    <div class="container container-minimal">
+        <!-- Navigation Bar (Reused) -->
+        <nav class="navbar navbar-minimal">
+            <div class="nav-left">
+                <a href="index.html" class="logo">
+                     <!-- Elegant Abstract Swap/Campus Logo -->
+                     <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="#1d1d1f"/>
+                        <path d="M2 17L12 22L22 17" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="12" cy="12" r="3" fill="#ffffff"/>
+                    </svg>
+                    CAMPUSSWAP
+                </a>
+            </div>
+            <div class="nav-right">
+                <a href="market.html" class="bag-icon">
+                    <svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 15C12 15 10 17 10 28C10 32 12 34 16 34H22C26 34 28 32 28 28C28 17 26 15 26 15H12Z" fill="#1fcb9e"/>
+                        <path d="M15 15V11C15 8.79086 16.7909 7 19 7C21.2091 7 23 8.79086 23 11V15" stroke="#1fcb9e" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M22 18C22 18 20 20 20 31C20 35 22 37 26 37H32C36 37 38 35 38 31C38 20 36 18 36 18H22Z" fill="#fc8aab"/>
+                        <path d="M25 18V14C25 11.7909 26.7909 10 29 10C31.2091 10 33 11.7909 33 14V18" stroke="#fc8aab" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M10 21L26 21" stroke="#18a37e" stroke-width="1.5" stroke-dasharray="2 2"/>
+                        <circle cx="29" cy="27" r="1.5" fill="#d96688"/>
+                    </svg>
+                </a>
+                <a href="profile.html" class="user-icon">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </a>
+            </div>
+        </nav>
+
+        <!-- Minimalist Search Header -->
+        <header class="search-header">
+            <h1 class="market-hero-title">Find what you need. <br>Sell what you don't.</h1>
+            <div class="search-container">
+                <div class="search-bar-wrapper">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" class="minimal-search-input" placeholder="Search textbooks, tech, dorm essentials...">
+                </div>
+                <button class="minimal-sell-btn">List an Item</button>
+            </div>
+        </header>
+
+        <!-- Categories Section -->
+        <section class="category-section">
+            <h3 class="section-subtitle">Browse Categories</h3>
+            <div class="category-grid">
+                <a href="#" class="category-tile">
+                    <div class="category-icon-wrapper">💻</div>
+                    <span>Tech & Electronics</span>
+                </a>
+                <a href="#" class="category-tile">
+                    <div class="category-icon-wrapper">📚</div>
+                    <span>Textbooks</span>
+                </a>
+                <a href="#" class="category-tile">
+                    <div class="category-icon-wrapper">🛋️</div>
+                    <span>Dorm & Furniture</span>
+                </a>
+                <a href="#" class="category-tile">
+                    <div class="category-icon-wrapper">🎫</div>
+                    <span>Tickets & Events</span>
+                </a>
+                <a href="#" class="category-tile">
+                    <div class="category-icon-wrapper">👕</div>
+                    <span>Clothing</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Recent Listings (Reusing elegant grid styles with slight tweak) -->
+        <section class="recent-listings">
+            <h3 class="section-subtitle">Freshly Listen</h3>
+            <div class="item-grid minimal-grid">
+                <!-- Reusing the item cards but showing how they fit in the minimal theme -->
+                <div class="item-card minimal-card">
+                    <div class="item-image-wrapper">
+                        <img src="assets/used_macbook.png" alt="Macbook Pro" class="item-image">
+                    </div>
+                    <div class="item-info">
+                        <h3 class="item-name">MacBook Pro M1 (2020)</h3>
+                        <p class="item-major">Electronics</p>
+                        <div class="item-price-wrapper">
+                            <span class="item-price">$750</span>
+                            <span class="item-condition-minimal">Excellent</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="item-card minimal-card">
+                    <div class="item-image-wrapper">
+                        <img src="assets/used_textbook.png" alt="Calculus Textbook" class="item-image">
+                    </div>
+                    <div class="item-info">
+                        <h3 class="item-name">Calculus: Early Transcendentals</h3>
+                        <p class="item-major">Textbooks</p>
+                        <div class="item-price-wrapper">
+                            <span class="item-price">$45</span>
+                            <span class="item-condition-minimal">Good</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
